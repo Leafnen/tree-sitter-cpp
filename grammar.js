@@ -402,7 +402,7 @@ module.exports = grammar(C, {
       $._declaration_specifiers,
       field('declarator', optional(choice($._declarator, $.abstract_reference_declarator))),
       '=',
-      field('default_value', $.expression),
+      field('default_value', choice($.expression, $.initializer_list)),
     ),
 
     variadic_parameter_declaration: $ => seq(
@@ -1342,9 +1342,14 @@ module.exports = grammar(C, {
 
     this: _ => 'this',
 
-    concatenated_string: $ => prec.right(seq(
-      choice($.identifier, $.string_literal, $.raw_string_literal),
-      choice($.string_literal, $.raw_string_literal),
+    concatenated_string: $ => prec.right(1, seq(
+      choice(
+        seq($.identifier, choice($.string_literal, $.raw_string_literal)),
+        seq(
+          choice($.string_literal, $.raw_string_literal),
+          choice($.string_literal, $.raw_string_literal, $.identifier),
+        ),
+      ),
       repeat(choice($.identifier, $.string_literal, $.raw_string_literal)),
     )),
 
